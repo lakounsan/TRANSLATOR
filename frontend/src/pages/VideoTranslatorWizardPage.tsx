@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import { useProjectStore } from '../stores/projectStore';
 import { toast } from '../stores/toastStore';
 import { getSocket } from '../services/socket';
+import { mediaUrl } from '../services/api';
 import {
   Upload,
   Mic,
@@ -370,7 +371,7 @@ export const VideoTranslatorWizardPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="w-20 h-14 rounded-lg bg-[#132238] border border-[#1E3250] overflow-hidden shrink-0 flex items-center justify-center">
                     {projectData.video.thumbnailPath ? (
-                      <img src={projectData.video.thumbnailPath} alt="Thumbnail" className="w-full h-full object-cover" />
+                      <img src={mediaUrl(projectData.video.thumbnailPath)} alt="Thumbnail" className="w-full h-full object-cover" />
                     ) : (
                       <FileVideo className="w-6 h-6 text-slate-400" />
                     )}
@@ -688,7 +689,7 @@ export const VideoTranslatorWizardPage: React.FC = () => {
                 <Volume2 className="w-5 h-5 text-[#36B8F5]" />
                 <div className="flex-1">
                   <div className="text-xs font-semibold text-white">Synchronized Dubbed Track Ready</div>
-                  <audio controls src={projectData.project.generatedAudioFile} className="w-full mt-2 h-8" />
+                  <audio controls src={mediaUrl(projectData.project.generatedAudioFile)} className="w-full mt-2 h-8" />
                 </div>
               </div>
             )}
@@ -771,7 +772,7 @@ export const VideoTranslatorWizardPage: React.FC = () => {
 
               {projectData?.project?.exportedVideoFile && (
                 <a
-                  href={projectData.project.exportedVideoFile}
+                  href={mediaUrl(projectData.project.exportedVideoFile)}
                   download
                   className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-2 shadow"
                 >
@@ -787,7 +788,7 @@ export const VideoTranslatorWizardPage: React.FC = () => {
                 </div>
                 <video
                   controls
-                  src={projectData.project.exportedVideoFile}
+                  src={mediaUrl(projectData.project.exportedVideoFile)}
                   className="w-full rounded-xl border border-[#1E3250] max-h-96 bg-black"
                 />
               </div>

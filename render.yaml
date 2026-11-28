@@ -1,0 +1,64 @@
+# Render Blueprint for the Video Translator AI Pro split deployment.
+# Create the MongoDB Atlas database separately, then set MONGODB_URI in the backend service.
+services:
+  - type: web
+    name: video-translator-transcription
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./transcription-service/Dockerfile.render
+    dockerContext: ./transcription-service
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: REQUIRE_SERVICE_TOKEN
+        value: "true"
+      - key: TRANSCRIPTION_SERVICE_TOKEN
+        sync: false
+
+  - type: web
+    name: video-translator-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: video-translator-media
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: STORAGE_DIR
+        value: /var/data/uploads
+      - key: PYTHON_PATH
+        value: python3
+      - key: TRANSCRIPTION_SERVICE_URL
+        sync: false
+      - key: TRANSCRIPTION_SERVICE_TOKEN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MAX_FILE_SIZE_MB
+        value: "2048"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false

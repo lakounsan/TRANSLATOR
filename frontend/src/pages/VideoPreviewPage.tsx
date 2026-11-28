@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { api, mediaUrl } from '../services/api';
 import { useProjectStore } from '../stores/projectStore';
 import { PlaySquare, Subtitles, Volume2, CheckCircle2 } from 'lucide-react';
 
@@ -58,7 +58,7 @@ export const VideoPreviewPage: React.FC = () => {
           {projectData?.project?.videoFile ? (
             <video
               controls
-              src={projectData.project.videoFile}
+              src={mediaUrl(projectData.project.videoFile)}
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
               className="w-full h-full object-contain"
             />

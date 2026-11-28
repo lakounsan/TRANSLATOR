@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { api, mediaUrl } from '../services/api';
 import { toast } from '../stores/toastStore';
 import { AudioWaveform, Play, Download, Volume2, Sparkles, Sliders, Loader2 } from 'lucide-react';
 
@@ -37,7 +37,7 @@ export const AIVoiceGeneratorPage: React.FC = () => {
         provider: 'edge-tts',
       });
       if (res.data.success) {
-        setAudioUrl(res.data.audioUrl);
+        setAudioUrl(mediaUrl(res.data.audioUrl));
         toast.success('Speech generated successfully!');
       }
     } catch (err: any) {

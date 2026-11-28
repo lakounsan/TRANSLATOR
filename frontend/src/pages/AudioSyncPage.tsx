@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { api, mediaUrl } from '../services/api';
 import { useProjectStore } from '../stores/projectStore';
 import { toast } from '../stores/toastStore';
 import { Sliders, Volume2, Music, Mic, Play, Pause, RotateCcw } from 'lucide-react';
@@ -56,7 +56,7 @@ export const AudioSyncPage: React.FC = () => {
             {data?.project?.videoFile ? (
               <video
                 controls
-                src={data.project.videoFile}
+                src={mediaUrl(data.project.videoFile)}
                 className="w-full h-full object-contain"
               />
             ) : (

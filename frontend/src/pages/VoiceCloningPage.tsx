@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { api } from '../services/api';
+import { api, mediaUrl } from '../services/api';
 import { VoiceProfile } from '../types';
 import { toast } from '../stores/toastStore';
 import { Modal } from '../components/common/Modal';
@@ -136,7 +136,7 @@ export const VoiceCloningPage: React.FC = () => {
                 <h3 className="font-bold text-white text-base mt-2">{p.name}</h3>
                 <p className="text-xs text-slate-400 mt-0.5">Language: {p.language.toUpperCase()}</p>
                 <div className="mt-3">
-                  <audio controls src={p.samplePath} className="w-full h-8" />
+                  <audio controls src={mediaUrl(p.samplePath)} className="w-full h-8" />
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-[#1E3250] text-[11px] text-emerald-400 flex items-center gap-1">

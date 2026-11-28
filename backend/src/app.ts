@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
 import apiRoutes from './routes/apiRoutes.js';
 import { errorHandler } from './middleware/errorMiddleware.js';
 import { config } from './config/env.js';
@@ -9,7 +8,7 @@ const app = express();
 
 // Middlewares
 app.use(cors({
-  origin: true,
+  origin: config.IS_PRODUCTION ? config.CORS_ORIGINS : true,
   credentials: true,
 }));
 
@@ -31,19 +30,6 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/api', apiRoutes);
-
-// Production Frontend Static Serving
-const frontendDist = path.resolve(__dirname, '../../frontend/dist');
-app.use(express.static(frontendDist));
-app.get('*', (req, res, next) => {
-  if (req.url.startsWith('/api') || req.url.startsWith('/uploads')) {
-    return next();
-  }
-  const indexPath = path.join(frontendDist, 'index.html');
-  res.sendFile(indexPath, (err) => {
-    if (err) next();
-  });
-});
 
 // Global Error Handler
 app.use(errorHandler);

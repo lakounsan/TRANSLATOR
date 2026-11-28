@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { api, mediaUrl } from '../services/api';
 import { useProjectStore } from '../stores/projectStore';
 import { toast } from '../stores/toastStore';
 import { Download, Film, CheckCircle2, Sliders, Play, Loader2 } from 'lucide-react';
@@ -15,7 +15,7 @@ export const VideoExportPage: React.FC = () => {
 
   useEffect(() => {
     if (currentProject?.exportedVideoFile) {
-      setExportedFile(currentProject.exportedVideoFile);
+      setExportedFile(mediaUrl(currentProject.exportedVideoFile));
     }
   }, [currentProject]);
 

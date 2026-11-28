@@ -6,9 +6,20 @@ from flask_cors import CORS
 from transcribe import transcribe_audio
 from tts import generate_speech, list_voices, VOICE_MAPPING
 import asyncio
+import hmac
 
 app = Flask(__name__)
 CORS(app)
+
+SERVICE_TOKEN = os.environ.get("TRANSCRIPTION_SERVICE_TOKEN", "")
+REQUIRE_SERVICE_TOKEN = os.environ.get("REQUIRE_SERVICE_TOKEN", "false").lower() == "true"
+
+@app.before_request
+def protect_internal_api():
+    if request.path.startswith("/api/") and REQUIRE_SERVICE_TOKEN:
+        supplied = request.headers.get("x-service-token", "")
+        if not SERVICE_TOKEN or not hmac.compare_digest(supplied, SERVICE_TOKEN):
+            return jsonify({"success": False, "error": "Unauthorized service request"}), 401
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "temp_uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)

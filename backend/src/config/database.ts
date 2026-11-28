@@ -4,25 +4,25 @@ import { config } from './env.js';
 let mongod: any = null;
 
 export const connectDatabase = async (): Promise<void> => {
+  if (!config.MONGODB_URI) {
+    throw new Error('MONGODB_URI is required. Configure MongoDB Atlas or another persistent MongoDB service.');
+  }
   try {
-    // Set connection options with 3-second timeout for local server check
-    await mongoose.connect(config.MONGODB_URI, {
-      serverSelectionTimeoutMS: 3000,
-    });
-    console.log(`[Database] Connected to external MongoDB at ${config.MONGODB_URI}`);
+    await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+    console.log('[Database] Connected to configured MongoDB database');
   } catch (err: any) {
-    console.warn(`[Database] Could not connect to external MongoDB: ${err.message}`);
-    console.log(`[Database] Initializing embedded MongoDB server for zero-setup execution...`);
-
+    if (config.IS_PRODUCTION) {
+      throw new Error(`Could not connect to production MongoDB: ${err.message}`);
+    }
+    console.warn(`[Database] External MongoDB unavailable: ${err.message}`);
+    console.log('[Database] Starting development-only in-memory MongoDB fallback...');
     try {
       const { MongoMemoryServer } = await import('mongodb-memory-server');
       mongod = await MongoMemoryServer.create();
-      const uri = mongod.getUri();
-      await mongoose.connect(uri);
-      console.log(`[Database] Embedded MongoDB Memory Server started successfully at ${uri}`);
+      await mongoose.connect(mongod.getUri());
+      console.log('[Database] Development in-memory MongoDB started');
     } catch (memErr: any) {
-      console.error(`[Database] Failed to start embedded MongoDB: ${memErr.message}`);
-      throw memErr;
+      throw new Error(`Could not start development MongoDB fallback: ${memErr.message}`);
     }
   }
 
@@ -44,17 +44,17 @@ async function seedInitialData() {
     const bcrypt = (await import('bcryptjs')).default;
 
     // Seed default admin
-    const adminExists = await User.findOne({ email: 'admin@videotranslator.ai' });
+    const adminExists = await User.findOne({ email: config.INITIAL_ADMIN_EMAIL });
     if (!adminExists) {
-      const hashedPassword = await bcrypt.hash('Admin@123456', 10);
+      const hashedPassword = await bcrypt.hash(config.INITIAL_ADMIN_PASSWORD, 10);
       await User.create({
         name: 'Super Admin',
-        email: 'admin@videotranslator.ai',
+        email: config.INITIAL_ADMIN_EMAIL,
         password: hashedPassword,
         role: 'superadmin',
         isActive: true,
       });
-      console.log('[Seed] Superadmin created: admin@videotranslator.ai / Admin@123456');
+      console.log(`[Seed] Initial administrator created: ${config.INITIAL_ADMIN_EMAIL}`);
     }
 
     // Seed standard AI providers
